@@ -36,10 +36,10 @@ public class GemForgeMenu extends AbstractContainerMenu {
     public static final int BTN_DECONSTRUCT = 1;
     public static final int BTN_CONVERT = 2;
 
-        public static final int IMAGE_WIDTH = 200;
+    public static final int IMAGE_WIDTH = 200;
     public static final int IMAGE_HEIGHT = 262;
 
-        public static final int GEM_X = 14;
+    public static final int GEM_X = 14;
     public static final int DUST_X = 80;
     public static final int BOOSTER_X = 14;
     public static final int CATALYST_X = 80;
@@ -47,10 +47,10 @@ public class GemForgeMenu extends AbstractContainerMenu {
     public static final int SLOT_Y = 26;
     public static final int SLOT_Y2 = 54;
 
-        public static final int DECON_X = 14;
+    public static final int DECON_X = 14;
     public static final int DECON_Y = 142;
 
-        public static final int INV_X0 = 19;
+    public static final int INV_X0 = 19;
     public static final int INV_Y = 176;
     public static final int HOTBAR_Y = 234;
 
@@ -114,7 +114,6 @@ public class GemForgeMenu extends AbstractContainerMenu {
         return false;
     }
 
-    
     public ItemStack gemStack() { return slots.get(GEM_SLOT).getItem(); }
     public ItemStack dustStack() { return slots.get(DUST_SLOT).getItem(); }
     public ItemStack catalystStack() { return slots.get(CATALYST_SLOT).getItem(); }
@@ -217,7 +216,6 @@ public class GemForgeMenu extends AbstractContainerMenu {
         return deconItem() == null ? Status.NO_GEM : Status.OK;
     }
 
-    
     @Override
     public boolean clickMenuButton(Player clicker, int id) {
         boolean done = switch (id) {
@@ -249,7 +247,7 @@ public class GemForgeMenu extends AbstractContainerMenu {
 
         boolean success = clicker.getRandom().nextDouble() < chance;
         if (success) {
-            GemData upgraded = data.levelUp(item.getSize(), clicker.getRandom());
+            GemData upgraded = data.levelUp(item.getElement(), item.getSize(), clicker.getRandom());
             GemItem.applyData(gem, upgraded);
             clicker.displayClientMessage(
                     Component.translatable("message.trovegems.upgrade_success", upgraded.level()), true);
@@ -307,7 +305,6 @@ public class GemForgeMenu extends AbstractContainerMenu {
                 SoundSource.BLOCKS, 0.8F, success ? 1.2F : 0.8F));
     }
 
-    
     @Override
     public ItemStack quickMoveStack(Player clicker, int index) {
         ItemStack copy = ItemStack.EMPTY;

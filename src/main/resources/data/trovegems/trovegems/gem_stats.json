@@ -113,6 +113,44 @@
       "operation": "add_value",
       "attribute": "trovegems:critical_damage",
       "format": "percent"
+    },
+    "health_regeneration": {
+      "rarity_ranges": {
+        "common":      { "min": 0.1,  "max": 0.3 },
+        "uncommon":    { "min": 0.15, "max": 0.4 },
+        "rare":        { "min": 0.2,  "max": 0.6 },
+        "epic":        { "min": 0.3,  "max": 0.8 },
+        "legendary":   { "min": 0.4,  "max": 1.0 },
+        "relic":       { "min": 0.5,  "max": 1.2 },
+        "resplendent": { "min": 0.6,  "max": 1.5 },
+        "shadow":      { "min": 0.7,  "max": 1.8 },
+        "radiant":     { "min": 0.9,  "max": 2.2 },
+        "stellar":     { "min": 1.2,  "max": 3.0 },
+        "crystal":     { "min": 1.5,  "max": 3.5 },
+        "mystic":      { "min": 3.0,  "max": 7.0 }
+      },
+      "operation": "add_value",
+      "attribute": "trovegems:health_regeneration",
+      "format": "flat"
+    },
+    "attack_speed": {
+      "rarity_ranges": {
+        "common":      { "min": 0.01,  "max": 0.03 },
+        "uncommon":    { "min": 0.015, "max": 0.04 },
+        "rare":        { "min": 0.02,  "max": 0.05 },
+        "epic":        { "min": 0.025, "max": 0.07 },
+        "legendary":   { "min": 0.03,  "max": 0.09 },
+        "relic":       { "min": 0.035, "max": 0.10 },
+        "resplendent": { "min": 0.04,  "max": 0.12 },
+        "shadow":      { "min": 0.05,  "max": 0.14 },
+        "radiant":     { "min": 0.06,  "max": 0.16 },
+        "stellar":     { "min": 0.08,  "max": 0.20 },
+        "crystal":     { "min": 0.10,  "max": 0.24 },
+        "mystic":      { "min": 0.20,  "max": 0.45 }
+      },
+      "operation": "add_multiplied_base",
+      "attribute": "minecraft:generic.attack_speed",
+      "format": "percent"
     }
   }
 }

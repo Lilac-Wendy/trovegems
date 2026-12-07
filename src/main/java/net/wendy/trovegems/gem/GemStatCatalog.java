@@ -66,7 +66,7 @@ public final class GemStatCatalog {
                 merged.putAll(parseFrom(JsonParser.parseReader(reader).getAsJsonObject()));
             } catch (Exception e) {
                 throw new RuntimeException(
-                        "Falha ao ler " + FILE + " de " + resource.sourcePackId() + ": " + e.getMessage(), e);
+                        "Failure to read " + FILE + " of " + resource.sourcePackId() + ": " + e.getMessage(), e);
             }
         }
         return Collections.unmodifiableMap(merged);
@@ -80,7 +80,7 @@ public final class GemStatCatalog {
             GemStatDef def = GemStatDef.INNER_CODEC
                     .parse(JsonOps.INSTANCE, entry.getValue())
                     .getOrThrow(msg -> new IllegalArgumentException(
-                            "Definicao invalida para " + id + ": " + msg));
+                            "Invalid Definition for " + id + ": " + msg));
             map.put(id, def.withId(id));
         }
         return Collections.unmodifiableMap(map);

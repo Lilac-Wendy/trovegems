@@ -19,7 +19,6 @@ import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 import java.util.List;
 import java.util.Optional;
 
-
 public class GemDataFunction extends LootItemConditionalFunction {
 
     public static final MapCodec<GemDataFunction> CODEC =

@@ -15,24 +15,26 @@ public final class ModAttributes {
     public static final DeferredRegister<Attribute> ATTRIBUTES =
             DeferredRegister.create(Registries.ATTRIBUTE, TroveGemsMod.MODID);
 
-    
     public static final Holder<Attribute> CRITICAL_HIT = ATTRIBUTES.register("critical_hit",
             () -> new RangedAttribute("attribute.name.trovegems.critical_hit", 0.0, 0.0, 1.0)
                     .setSyncable(true));
 
-    
     public static final Holder<Attribute> CRITICAL_DAMAGE = ATTRIBUTES.register("critical_damage",
             () -> new RangedAttribute("attribute.name.trovegems.critical_damage", 0.0, 0.0, 10.0)
                     .setSyncable(true));
 
-    
     public static final Holder<Attribute> LIGHT = ATTRIBUTES.register("light",
             () -> new RangedAttribute("attribute.name.trovegems.light", 0.0, 0.0, 1000000.0)
+                    .setSyncable(true));
+
+    public static final Holder<Attribute> HEALTH_REGENERATION = ATTRIBUTES.register("health_regeneration",
+            () -> new RangedAttribute("attribute.name.trovegems.health_regeneration", 0.0, 0.0, 20.0)
                     .setSyncable(true));
 
     public static void onAttributeModification(EntityAttributeModificationEvent event) {
         event.add(EntityType.PLAYER, CRITICAL_HIT);
         event.add(EntityType.PLAYER, CRITICAL_DAMAGE);
         event.add(EntityType.PLAYER, LIGHT);
+        event.add(EntityType.PLAYER, HEALTH_REGENERATION);
     }
 }

@@ -1,0 +1,8 @@
+{
+  "rules": {
+    "air": ["move_speed", "critical_hit", "critical_damage", "attack_speed"],
+    "fire": ["physical_damage", "critical_damage", "max_health", "attack_speed"],
+    "water": ["max_health", "defense", "health_regeneration", "move_speed"],
+    "end": ["physical_damage", "defense", "critical_hit", "health_regeneration"]
+  }
+}

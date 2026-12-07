@@ -6,6 +6,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.item.Item;
@@ -15,15 +16,10 @@ import net.neoforged.neoforge.event.AddReloadListenerEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.wendy.trovegems.GemConfig;
 import net.wendy.trovegems.command.ModCommands;
-import net.wendy.trovegems.gem.GemBalance;
-import net.wendy.trovegems.gem.GemEffects;
-import net.wendy.trovegems.gem.GemElement;
-import net.wendy.trovegems.gem.GemRarity;
-import net.wendy.trovegems.gem.GemSize;
-import net.wendy.trovegems.gem.GemSources;
-import net.wendy.trovegems.gem.GemStatCatalog;
+import net.wendy.trovegems.gem.*;
 import net.wendy.trovegems.item.GemItem;
 import net.wendy.trovegems.registry.ModAttributes;
 import net.wendy.trovegems.registry.ModItems;
@@ -31,8 +27,8 @@ import net.wendy.trovegems.registry.ModItems;
 public final class GemEvents {
     private GemEvents() {}
 
-
     private static final double BASE_CRIT_MULTIPLIER = 1.5;
+    private static final int REGEN_INTERVAL_TICKS = 20;
 
     public static void init() {
         NeoForge.EVENT_BUS.addListener(GemEvents::onLogin);
@@ -41,12 +37,13 @@ public final class GemEvents {
         NeoForge.EVENT_BUS.addListener(GemEvents::onIncomingDamage);
         NeoForge.EVENT_BUS.addListener(GemEvents::onLivingDrops);
         NeoForge.EVENT_BUS.addListener(GemEvents::onAddReloadListener);
+        NeoForge.EVENT_BUS.addListener(GemEvents::onPlayerTick);
         NeoForge.EVENT_BUS.addListener(ModCommands::register);
     }
 
-
     private static void onAddReloadListener(AddReloadListenerEvent event) {
         event.addListener(new GemStatCatalog.ReloadListener());
+        event.addListener(new GemStatRules.ReloadListener());
     }
 
 
@@ -62,6 +59,22 @@ public final class GemEvents {
         if (event.getEntity() instanceof ServerPlayer player) GemEffects.refresh(player);
     }
 
+    private static void onPlayerTick(PlayerTickEvent.Post event) {
+        if (!(event.getEntity() instanceof ServerPlayer player)) return;
+        if (player.tickCount % REGEN_INTERVAL_TICKS != 0) return;
+
+        AttributeInstance attr = player.getAttribute(ModAttributes.HEALTH_REGENERATION);
+        if (attr == null) return;
+
+        double perSecond = attr.getValue();
+        if (perSecond <= 0.0D) return;
+
+        float current = player.getHealth();
+        float max = player.getMaxHealth();
+        if (current >= max) return;
+
+        player.setHealth(Math.min(max, current + (float) perSecond));
+    }
 
     private static void onIncomingDamage(LivingIncomingDamageEvent event) {
         Entity attacker = event.getSource().getEntity();
@@ -89,8 +102,6 @@ public final class GemEvents {
         event.setAmount(amount);
     }
 
-
-
     private static void onLivingDrops(LivingDropsEvent event) {
         if (!(event.getSource().getEntity() instanceof ServerPlayer)) return;
         LivingEntity victim = event.getEntity();
@@ -100,14 +111,14 @@ public final class GemEvents {
         GemElement element = GemSources.elementFor(victim, random);
         GemRarity sourceRarity = GemSources.rarityFromEntity(victim);
 
-                        boolean hasTag = sourceRarity != null;
+        boolean hasTag = sourceRarity != null;
         GemRarity rarity = hasTag ? sourceRarity : GemRarity.COMMON;
 
         double x = victim.getX();
         double y = victim.getY();
         double z = victim.getZ();
 
-                if (random.nextDouble() < GemConfig.DUST_DROP_CHANCE.get()) {
+        if (random.nextDouble() < GemConfig.DUST_DROP_CHANCE.get()) {
             int count = (1 + random.nextInt(3)) * GemBalance.dustDropMultiplier(rarity);
             Item dustItem = ModItems.dust(element).get();
             int perStack = new ItemStack(dustItem).getMaxStackSize();
@@ -117,7 +128,6 @@ public final class GemEvents {
                 count -= n;
             }
         }
-
 
         if (random.nextDouble() < GemConfig.gemDropChance(rarity, hasTag)) {
             GemSize size = random.nextDouble() < GemConfig.EMPOWERED_SHARE.get()

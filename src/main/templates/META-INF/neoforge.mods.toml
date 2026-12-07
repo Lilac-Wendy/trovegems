@@ -1,0 +1,41 @@
+modLoader = "javafml" #mandatory
+loaderVersion = "${loader_version_range}" #mandatory
+license = "${mod_license}"
+
+[[mods]] #mandatory
+modId = "${mod_id}" #mandatory
+version = "${mod_version}" #mandatory
+displayName = "${mod_name}" #mandatory
+logoFile = "trovegems.png" #optional
+authors = "${mod_authors}" #optional
+description = '''${mod_description}''' #mandatory
+
+[[dependencies."${mod_id}"]]
+modId = "neoforge" #mandatory
+type = "required" #mandatory
+versionRange = "${neo_version_range}" #mandatory
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies."${mod_id}"]]
+modId = "minecraft"
+type = "required"
+versionRange = "${minecraft_version_range}"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies."${mod_id}"]]
+modId = "curios"
+type = "required"
+reason = "Necessário para fornecer os slots de Gems elementais no inventário do jogador."
+versionRange = "[9.0.0,)"
+ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies."${mod_id}"]]
+modId = "raritycore"
+type = "optional"
+reason = "Mostra a raridade das gemas (borda/tooltip) quando instalado. Ative enableComponentRarityControl no server.json dele."
+versionRange = "[0,)"
+ordering = "AFTER"
+side = "BOTH"

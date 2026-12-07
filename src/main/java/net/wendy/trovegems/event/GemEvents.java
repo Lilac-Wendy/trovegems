@@ -1,0 +1,129 @@
+package net.wendy.trovegems.event;
+
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.AddReloadListenerEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
+import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.wendy.trovegems.GemConfig;
+import net.wendy.trovegems.command.ModCommands;
+import net.wendy.trovegems.gem.GemBalance;
+import net.wendy.trovegems.gem.GemEffects;
+import net.wendy.trovegems.gem.GemElement;
+import net.wendy.trovegems.gem.GemRarity;
+import net.wendy.trovegems.gem.GemSize;
+import net.wendy.trovegems.gem.GemSources;
+import net.wendy.trovegems.gem.GemStatCatalog;
+import net.wendy.trovegems.item.GemItem;
+import net.wendy.trovegems.registry.ModAttributes;
+import net.wendy.trovegems.registry.ModItems;
+
+public final class GemEvents {
+    private GemEvents() {}
+
+
+    private static final double BASE_CRIT_MULTIPLIER = 1.5;
+
+    public static void init() {
+        NeoForge.EVENT_BUS.addListener(GemEvents::onLogin);
+        NeoForge.EVENT_BUS.addListener(GemEvents::onRespawn);
+        NeoForge.EVENT_BUS.addListener(GemEvents::onChangeDimension);
+        NeoForge.EVENT_BUS.addListener(GemEvents::onIncomingDamage);
+        NeoForge.EVENT_BUS.addListener(GemEvents::onLivingDrops);
+        NeoForge.EVENT_BUS.addListener(GemEvents::onAddReloadListener);
+        NeoForge.EVENT_BUS.addListener(ModCommands::register);
+    }
+
+
+    private static void onAddReloadListener(AddReloadListenerEvent event) {
+        event.addListener(new GemStatCatalog.ReloadListener());
+    }
+
+
+    private static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) GemEffects.refresh(player);
+    }
+
+    private static void onRespawn(PlayerEvent.PlayerRespawnEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) GemEffects.refresh(player);
+    }
+
+    private static void onChangeDimension(PlayerEvent.PlayerChangedDimensionEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) GemEffects.refresh(player);
+    }
+
+
+    private static void onIncomingDamage(LivingIncomingDamageEvent event) {
+        Entity attacker = event.getSource().getEntity();
+        if (!(attacker instanceof ServerPlayer player)) return;
+        if (attacker == event.getEntity()) return;
+
+        float amount = event.getAmount();
+
+        double light = player.getAttributeValue(ModAttributes.LIGHT);
+        if (light > 0) {
+            amount *= (float) (1.0 + light * GemConfig.LIGHT_DAMAGE_PER_POINT.get());
+        }
+
+        double critChance = player.getAttributeValue(ModAttributes.CRITICAL_HIT);
+        if (critChance > 0 && player.getRandom().nextDouble() < critChance) {
+            double critDamage = player.getAttributeValue(ModAttributes.CRITICAL_DAMAGE);
+            amount *= (float) (BASE_CRIT_MULTIPLIER + critDamage);
+            if (event.getEntity().level() instanceof ServerLevel level) {
+                level.sendParticles(ParticleTypes.CRIT,
+                        event.getEntity().getX(), event.getEntity().getY(0.5), event.getEntity().getZ(),
+                        12, 0.3, 0.3, 0.3, 0.2);
+            }
+        }
+
+        event.setAmount(amount);
+    }
+
+
+
+    private static void onLivingDrops(LivingDropsEvent event) {
+        if (!(event.getSource().getEntity() instanceof ServerPlayer)) return;
+        LivingEntity victim = event.getEntity();
+        if (!(victim instanceof Enemy)) return;
+
+        RandomSource random = victim.getRandom();
+        GemElement element = GemSources.elementFor(victim, random);
+        GemRarity sourceRarity = GemSources.rarityFromEntity(victim);
+
+                        boolean hasTag = sourceRarity != null;
+        GemRarity rarity = hasTag ? sourceRarity : GemRarity.COMMON;
+
+        double x = victim.getX();
+        double y = victim.getY();
+        double z = victim.getZ();
+
+                if (random.nextDouble() < GemConfig.DUST_DROP_CHANCE.get()) {
+            int count = (1 + random.nextInt(3)) * GemBalance.dustDropMultiplier(rarity);
+            Item dustItem = ModItems.dust(element).get();
+            int perStack = new ItemStack(dustItem).getMaxStackSize();
+            while (count > 0) {
+                int n = Math.min(count, perStack);
+                event.getDrops().add(new ItemEntity(victim.level(), x, y, z, new ItemStack(dustItem, n)));
+                count -= n;
+            }
+        }
+
+
+        if (random.nextDouble() < GemConfig.gemDropChance(rarity, hasTag)) {
+            GemSize size = random.nextDouble() < GemConfig.EMPOWERED_SHARE.get()
+                    ? GemSize.EMPOWERED : GemSize.LESSER;
+            ItemStack gem = GemItem.create(element, size, rarity, victim, random);
+            event.getDrops().add(new ItemEntity(victim.level(), x, y, z, gem));
+        }
+    }
+}

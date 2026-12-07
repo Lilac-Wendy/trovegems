@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:phantom",
+    "minecraft:vex",
+    "minecraft:breeze",
+    "minecraft:evoker"
+  ]
+}

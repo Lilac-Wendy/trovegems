@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    { "item": "trovegems:fire_dust" },
+    { "item": "trovegems:water_dust" },
+    { "item": "trovegems:air_dust" },
+    { "item": "trovegems:end_dust" },
+    { "item": "minecraft:gold_ingot" },
+    { "item": "minecraft:ender_pearl" }
+  ],
+  "result": { "id": "trovegems:gem_booster", "count": 1 }
+}

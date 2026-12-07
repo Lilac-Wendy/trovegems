@@ -1,0 +1,17 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:blaze",
+    "minecraft:witch",
+    "minecraft:enderman",
+    "minecraft:guardian",
+    "minecraft:elder_guardian",
+    "minecraft:evoker",
+    "minecraft:illusioner",
+    "minecraft:ravager",
+    "minecraft:piglin_brute",
+    "minecraft:hoglin",
+    "minecraft:zoglin",
+    "minecraft:shulker"
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    { "item": "minecraft:amethyst_shard" },
+    { "item": "minecraft:prismarine_crystals" }
+  ],
+  "result": { "id": "trovegems:water_dust", "count": 2 }
+}

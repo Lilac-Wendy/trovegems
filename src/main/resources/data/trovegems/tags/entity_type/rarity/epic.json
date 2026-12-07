@@ -1,0 +1,14 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:wither_skeleton",
+    "minecraft:magma_cube",
+    "minecraft:ghast",
+    "minecraft:piglin",
+    "minecraft:zombified_piglin",
+    "minecraft:silverfish",
+    "minecraft:endermite",
+    "minecraft:vex",
+    "minecraft:evoker_fangs"
+  ]
+}

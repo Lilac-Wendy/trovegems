@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    { "item": "minecraft:amethyst_shard" },
+    { "item": "minecraft:blaze_powder" },
+    { "item": "trovegems:fire_lesser_gem"}
+  ],
+  "result": { "id": "trovegems:fire_dust", "count": 2 }
+}

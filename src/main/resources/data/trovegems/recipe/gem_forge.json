@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "FWA",
+    "LEL",
+    "PMP"
+  ],
+  "key": {
+    "F": { "item": "trovegems:fire_dust" },
+    "W": { "item": "trovegems:water_dust" },
+    "A": { "item": "trovegems:air_dust" },
+    "E": { "item": "trovegems:end_dust" },
+    "L": { "item": "minecraft:lapis_block" },
+    "P": { "tag": "minecraft:planks" },
+    "M": { "item": "minecraft:amethyst_shard" }
+  },
+  "result": { "id": "trovegems:gem_forge", "count": 1 }
+}

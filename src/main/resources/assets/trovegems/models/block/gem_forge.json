@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "trovegems:block/gem_forge_top",
+    "side": "trovegems:block/gem_forge_side",
+    "bottom": "trovegems:block/gem_forge_bottom"
+  }
+}

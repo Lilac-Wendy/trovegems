@@ -1,9 +1,5 @@
 package net.wendy.trovegems.gem;
 
-import net.wendy.trovegems.TroveGemsMod;
-import net.wendy.trovegems.item.GemItem;
-import net.wendy.trovegems.registry.ModAttachments;
-import net.wendy.trovegems.registry.ModAttributes;
 import net.minecraft.core.Holder;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
@@ -11,10 +7,13 @@ import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.item.ItemStack;
+import net.wendy.trovegems.TroveGemsMod;
+import net.wendy.trovegems.item.GemItem;
+import net.wendy.trovegems.registry.ModAttachments;
+import net.wendy.trovegems.registry.ModAttributes;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
-
 
 public final class GemEffects {
     private GemEffects() {}
@@ -48,7 +47,10 @@ public final class GemEffects {
         Totals totals = compute(loadout.stacks());
         for (Map.Entry<ResourceLocation, GemStatDef> e : GemStatCatalog.all().entrySet()) {
             GemStatDef def = e.getValue();
-            apply(player, def.attribute(), e.getKey(), totals.get(e.getKey()), def.operation());
+            Holder<Attribute> attr = def.attribute();
+            if (attr != null) {
+                apply(player, attr, e.getKey(), totals.get(e.getKey()), def.operation());
+            }
         }
         apply(player, ModAttributes.LIGHT, LIGHT_ID, totals.light(),
                 AttributeModifier.Operation.ADD_VALUE);

@@ -15,16 +15,14 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 
-
 public record GemStatDef(
         ResourceLocation id,
         Map<GemRarity, Range> ranges,
         AttributeModifier.Operation operation,
-        Holder<Attribute> attribute,
+        Optional<Holder<Attribute>> attributeHolder,
         Format format
 ) {
 
-    
     public record Range(double min, double max) {
         public static final Codec<Range> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                 Codec.DOUBLE.fieldOf("min").forGetter(Range::min),
@@ -35,7 +33,6 @@ public record GemStatDef(
             return min + t * (max - min);
         }
 
-        
         public double inverseLerp(double value) {
             double width = max - min;
             if (width <= 0.0) return 0.5;
@@ -57,11 +54,13 @@ public record GemStatDef(
     public static final Codec<GemStatDef> INNER_CODEC = RecordCodecBuilder.create(instance -> instance.group(
             Codec.unboundedMap(GemRarity.CODEC, Range.CODEC)
                     .optionalFieldOf("rarity_ranges", Map.of()).forGetter(GemStatDef::ranges),
-                        Codec.DOUBLE.optionalFieldOf("min").forGetter(def -> Optional.empty()),
+            Codec.DOUBLE.optionalFieldOf("min").forGetter(def -> Optional.empty()),
             Codec.DOUBLE.optionalFieldOf("max").forGetter(def -> Optional.empty()),
             AttributeModifier.Operation.CODEC.fieldOf("operation").forGetter(GemStatDef::operation),
             ResourceLocation.CODEC.fieldOf("attribute").forGetter(def ->
-                    BuiltInRegistries.ATTRIBUTE.getKey(def.attribute().value())),
+                    def.attributeHolder()
+                            .map(h -> BuiltInRegistries.ATTRIBUTE.getKey(h.value()))
+                            .orElse(ResourceLocation.fromNamespaceAndPath("minecraft", "generic.attack_damage"))),
             Format.CODEC.optionalFieldOf("format", Format.FLAT).forGetter(GemStatDef::format)
     ).apply(instance, (rangeMap, legacyMin, legacyMax, op, attrId, fmt) -> {
         Map<GemRarity, Range> ranges = new EnumMap<>(GemRarity.class);
@@ -72,17 +71,20 @@ public record GemStatDef(
         if (ranges.isEmpty()) {
             throw new IllegalArgumentException("Atributo sem 'rarity_ranges' (nem min/max)");
         }
-        return new GemStatDef(null, ranges, op,
-                BuiltInRegistries.ATTRIBUTE.getHolder(attrId).orElseThrow(
-                        () -> new IllegalArgumentException("Atributo desconhecido: " + attrId)),
-                fmt);
+        Optional<Holder<Attribute>> attrHolder = BuiltInRegistries.ATTRIBUTE
+                .getHolder(attrId)
+                .map(ref -> (Holder<Attribute>) ref);
+        return new GemStatDef(null, ranges, op, attrHolder, fmt);
     }));
 
-    public GemStatDef withId(ResourceLocation id) {
-        return new GemStatDef(id, ranges, operation, attribute, format);
+    public Holder<Attribute> attribute() {
+        return attributeHolder.orElse(null);
     }
 
-    
+    public GemStatDef withId(ResourceLocation id) {
+        return new GemStatDef(id, ranges, operation, attributeHolder, format);
+    }
+
     public Range range(GemRarity rarity) {
         Range exact = ranges.get(rarity);
         if (exact != null) return exact;

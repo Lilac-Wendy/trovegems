@@ -21,9 +21,9 @@ import java.util.Map;
 
 public final class GemStatCatalog {
 
-    
+    /** Lido de cada pack: data/trovegems/gem_stats.json. */
     public static final ResourceLocation FILE =
-            ResourceLocation.fromNamespaceAndPath("trovegems", "trovegems/gem_stats.json");
+            ResourceLocation.fromNamespaceAndPath("trovegems", "gem_stats.json");
 
     private static volatile Map<ResourceLocation, GemStatDef> STATS = loadFallback();
 
@@ -41,14 +41,14 @@ public final class GemStatCatalog {
         return STATS.containsKey(id);
     }
 
-    
+    /** Recarrega o catalogo a partir dos packs ativos (usado por /trovegems reload). */
     public static void reload(ResourceManager manager) {
         STATS = load(manager);
     }
 
-    
+    /** Le os defaults embutidos no jar (data/trovegems/gem_stats.json). */
     private static Map<ResourceLocation, GemStatDef> loadFallback() {
-        String path = "/data/trovegems/trovegems/gem_stats.json";
+        String path = "/data/trovegems/gem_stats.json";
         try (InputStream in = GemStatCatalog.class.getResourceAsStream(path)) {
             if (in == null) return Map.of();
             try (Reader reader = new InputStreamReader(in, StandardCharsets.UTF_8)) {
@@ -61,7 +61,7 @@ public final class GemStatCatalog {
 
     private static Map<ResourceLocation, GemStatDef> load(ResourceManager manager) {
         Map<ResourceLocation, GemStatDef> merged = new LinkedHashMap<>(loadFallback());
-                for (Resource resource : manager.getResourceStack(FILE)) {
+        for (Resource resource : manager.getResourceStack(FILE)) {
             try (Reader reader = resource.openAsReader()) {
                 merged.putAll(parseFrom(JsonParser.parseReader(reader).getAsJsonObject()));
             } catch (Exception e) {

@@ -17,13 +17,14 @@ import java.nio.charset.StandardCharsets;
 import java.util.Collections;
 import java.util.EnumMap;
 import java.util.HashSet;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
 public final class GemStatRules {
 
     public static final ResourceLocation FILE =
-            ResourceLocation.fromNamespaceAndPath("trovegems", "trovegems/gem_stat_rules.json");
+            ResourceLocation.fromNamespaceAndPath("trovegems", "gem_stat_rules.json");
 
     private static volatile Map<GemElement, Set<ResourceLocation>> ALLOWED = loadFallback();
 
@@ -42,11 +43,13 @@ public final class GemStatRules {
     }
 
     private static Map<GemElement, Set<ResourceLocation>> loadFallback() {
-        String path = "/data/trovegems/trovegems/gem_stat_rules.json";
+        String path = "/data/trovegems/gem_stat_rules.json";
         try (InputStream in = GemStatRules.class.getResourceAsStream(path)) {
-            if (in == null) return Map.of();
+            if (in == null) {
+                return Map.of();
+            }
             try (Reader reader = new InputStreamReader(in, StandardCharsets.UTF_8)) {
-                return parseFrom(JsonParser.parseReader(reader).getAsJsonObject());
+                return finalizeMap(parseFrom(JsonParser.parseReader(reader).getAsJsonObject()));
             }
         } catch (Exception e) {
             return Map.of();
@@ -55,16 +58,27 @@ public final class GemStatRules {
 
     private static Map<GemElement, Set<ResourceLocation>> load(ResourceManager manager) {
         Map<GemElement, Set<ResourceLocation>> merged = new EnumMap<>(GemElement.class);
+        for (Map.Entry<GemElement, Set<ResourceLocation>> entry : loadFallback().entrySet()) {
+            merged.put(entry.getKey(), new HashSet<>(entry.getValue()));
+        }
         for (Resource resource : manager.getResourceStack(FILE)) {
             try (Reader reader = resource.openAsReader()) {
-                merged.putAll(parseFrom(JsonParser.parseReader(reader).getAsJsonObject()));
+                Map<GemElement, Set<ResourceLocation>> parsed =
+                        parseFrom(JsonParser.parseReader(reader).getAsJsonObject());
+                for (Map.Entry<GemElement, Set<ResourceLocation>> entry : parsed.entrySet()) {
+                    merged.put(entry.getKey(), new HashSet<>(entry.getValue()));
+                }
             } catch (Exception e) {
                 throw new RuntimeException(
-                        "Falha ao ler " + FILE + " de " + resource.sourcePackId() + ": " + e.getMessage(), e);
+                        "Failure to read " + FILE + " of " + resource.sourcePackId() + ": " + e.getMessage(), e);
             }
         }
+        return finalizeMap(merged);
+    }
+
+    private static Map<GemElement, Set<ResourceLocation>> finalizeMap(Map<GemElement, Set<ResourceLocation>> source) {
         Map<GemElement, Set<ResourceLocation>> result = new EnumMap<>(GemElement.class);
-        merged.forEach((element, stats) ->
+        source.forEach((element, stats) ->
                 result.put(element, Collections.unmodifiableSet(new HashSet<>(stats))));
         return Collections.unmodifiableMap(result);
     }
@@ -75,13 +89,17 @@ public final class GemStatRules {
         for (Map.Entry<String, JsonElement> entry : rules.entrySet()) {
             GemElement element;
             try {
-                element = GemElement.valueOf(entry.getKey().toUpperCase());
+                element = GemElement.valueOf(entry.getKey().toUpperCase(Locale.ROOT));
             } catch (IllegalArgumentException e) {
                 continue;
             }
             Set<ResourceLocation> stats = new HashSet<>();
             for (JsonElement statEl : entry.getValue().getAsJsonArray()) {
-                stats.add(ResourceLocation.fromNamespaceAndPath("trovegems", statEl.getAsString()));
+                String s = statEl.getAsString();
+                ResourceLocation id = s.contains(":")
+                        ? ResourceLocation.parse(s)
+                        : ResourceLocation.fromNamespaceAndPath("trovegems", s);
+                stats.add(id);
             }
             map.put(element, stats);
         }
